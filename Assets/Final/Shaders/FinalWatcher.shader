@@ -11,7 +11,7 @@ Shader "Final/Watcher Eyes"
         Pass
         {
             Cull Off ZWrite Off
-            Blend One One
+            Blend One OneMinusSrcAlpha
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
@@ -30,10 +30,11 @@ Shader "Final/Watcher Eyes"
             {
                 float2 p = (i.uv * 2 - 1) * float2(1,1.42);
                 float r = length(p);
-                float halo = exp(-r*r*9) * saturate(1-r) * .29;
+                float halo = exp(-r*r*16) * saturate(1-r) * .12;
                 float iris = (1-smoothstep(.16,.42,r)) * (1 - .28 * exp(-abs(p.x)*60));
                 float core = exp(-dot(p*float2(1,1.18),p*float2(1,1.18))*49) * .44;
-                return half4((_EyeColor.rgb * (iris+halo) + half3(.43,.085,.04)*core)*_EyeVisibility,0);
+                float opacity = saturate(iris*.84 + halo*.31)*_EyeVisibility;
+                return half4((_EyeColor.rgb * (iris+halo) + half3(.22,.005,.011)*core)*_EyeVisibility,opacity);
             }
             ENDHLSL
         }

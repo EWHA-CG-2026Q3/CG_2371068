@@ -11,7 +11,7 @@ namespace SilentPavilion.Final
         public Vector3[] route;
         public Vector3[] lookAt;
         public float[] pauseAt;
-        public AudioClip[] footsteps;
+        public FinalFootsteps footsteps;
         [Min(.15f)] public float walkSpeed = .86f;
         [Min(5)] public float turnSpeed = 43;
         float[] distances;
@@ -22,7 +22,6 @@ namespace SilentPavilion.Final
         Vector3 startPosition, startViewOffset;
         Quaternion startRotation, startViewRotation, heading;
         CharacterController motor;
-        AudioSource sound;
 
         public bool Running => running;
         public float PathLength => distances[distances.Length - 1];
@@ -33,7 +32,6 @@ namespace SilentPavilion.Final
         void Awake()
         {
             motor = walker.GetComponent<CharacterController>();
-            sound = GetComponent<AudioSource>();
             distances = new float[(route.Length - 1) * SamplesPerLeg + 1];
             Vector3 previous = route[0];
             for (int i = 1; i < distances.Length; ++i)
@@ -155,11 +153,7 @@ namespace SilentPavilion.Final
             if (foot > nextFoot)
             {
                 nextFoot = foot;
-                if (sound != null && footsteps != null && footsteps.Length > 0)
-                {
-                    var clip = footsteps[foot % footsteps.Length];
-                    if (clip != null) sound.PlayOneShot(clip, .39f);
-                }
+                if (footsteps != null) footsteps.PlayAt(position - Vector3.up * 1.64f, true);
             }
             Vector3 bob = heading * Vector3.right * (.009f * Mathf.Sin(phase))
                 - Vector3.up * (.013f * (1 - Mathf.Cos(phase * 2)) * .5f);

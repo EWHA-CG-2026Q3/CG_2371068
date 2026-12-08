@@ -5,7 +5,6 @@ namespace SilentPavilion.Final
     public sealed class FinalWatcher : MonoBehaviour
     {
         public Transform viewer, eyePair;
-        public Vector3 coverPosition;
         public float phase;
         public float hideAt = 3.2f;
         public float visibleUntil = 18f;
@@ -32,7 +31,6 @@ namespace SilentPavilion.Final
             float distance = direction.magnitude;
             float safe = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(hideAt, hideAt + 1.1f, distance));
             visibility = Mathf.MoveTowards(visibility, safe, dt * (safe < visibility ? 1.55f : .55f));
-            transform.position = Vector3.Lerp(coverPosition, peek, Mathf.SmoothStep(0, 1, visibility));
             if (direction.sqrMagnitude > .01f)
                 eyePair.rotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
 
