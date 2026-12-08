@@ -47,8 +47,10 @@ Material:
     m_Floats:
     - _MossAmount: 0.15
     - _Relief: 0.84
+    - _RimStrength: 0.32
+    - _SpecStrength: 0.3
     - _TextureRotate: 0
     m_Colors:
-    - _BaseColor: {r: 1.39, g: 1.19, b: 0.95, a: 1}
+    - _BaseColor: {r: 0.88, g: 0.78, b: 0.67, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

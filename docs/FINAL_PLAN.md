@@ -1,4 +1,4 @@
-﻿# The Silent Pavilion — 기말 구현
+# The Silent Pavilion — 기말 구현
 
 기준일 2026-12-08 (한국 시간). 기말 인정 기준과 제출 조건은 [CG_기말안내.pdf](../Assets/Mid/Documentation/CG_기말안내.pdf) 21쪽을 기준으로 한다. 기존 Mid의 구조와 작업 내역은 [MID_PROJECT.md](MID_PROJECT.md)를 참고한다.
 
@@ -32,15 +32,19 @@
 
 - 관람 경로는 Catmull–Rom 구간마다 40점의 누적 호 길이를 기록하고 이동 거리를 곡선 매개변수로 역변환한다. 최고 보행 속도 0.84m/s, 시선 회전 제한 39°/s를 적용했다. 가면·구속틀·데칼·크리처 앞에는 정지 구간을 두고 이동 거리 0.69m마다 발소리와 작은 시점 움직임을 동기화한다. T로 취소하거나 경로가 끝나면 시작할 때의 수동 탐색 위치와 회전을 복원한다.
 - 크리처의 시선과 골반 호흡은 Matrix4x4를 유지한다. 상악은 눈 아래에서 거의 고정되고 하악은 턱 관절에서 최대 62° 회전하며 아래로 길게 이동한다. 위아래 나무 치아는 각각 턱의 자식이다. 두 입 가장자리를 잇는 검붉은 막이 늘어나며 중앙 공동은 어둡게 보인다.
-- 15쌍의 숲 눈은 높이와 거리가 다르다. 붉은 중심과 부드러운 후광을 깊이 검사되는 쿼드에 그린다. 나무와 가지에 가리고, 근접 시 밝기가 사라지는 동안 줄기 뒤 좌표로 움직인다.
+- 15쌍의 눈을 실제 나무 메시의 줄기와 갈라진 부분에 맞춰 배치했다. 깊이 검사되는 쿼드는 시선을 따라 방향만 조정하고, 깜빡임과 거리에 따라 고정된 자리에서 알파와 발광이 변한다. FinalWatcher.shader의 프리멀티플라이드 블렌딩과 작은 후광으로 중심의 붉은색을 유지한다.
 - Full Screen Pass는 Final Renderer에서 렌더링한 프레임을 다시 샘플링한다. 접근과 턱에 맞춰 RGB 분리, 가로 줄 이동, 그레인이 짧게 나타난다.
 - 물웅덩이 재질은 Final 반사 프로브의 위치에서 실제 정자·숲을 여섯 방향으로 캡처한 HDR 큐브맵을 사용한다. 프로브의 박스 범위와 잔물결 법선으로 샘플 방향을 계산하고 시선 각도로 반사 강도를 바꾼다.
-- 턱의 첫 열림과 큰 회전에는 각각 삐걱임과 목재 파열음을 3D로 재생한다. 턱·글리치·숲에는 Freesound 편집 음원을, 관람 보행에는 기존 발소리를 연결했다. 수동 탐색은 기존 Mid 보행음을 유지한다.
+- 턱의 첫 열림과 큰 회전에는 각각 삐걱임과 목재 파열음을 3D로 재생한다. 턱·글리치·숲의 기존 음량을 유지했다.
+
+- 정자 입구는 급한 계단 모서리와 높이 0.652m의 마루 경계에서 접지가 끊길 수 있었다. Final 장면에 계단 전체와 마루를 잇는 보이지 않는 경사 및 상단 연결 Collider를 배치했다. CharacterController의 Step Offset 0.35m와 Skin Width 0.035m, 기존 시각 메시와 충돌체는 유지했다.
+- Scripts/Camera/FinalFootsteps.cs가 아래 레이캐스트로 마루·계단·경사면을 판별한다. 수동 보행과 T 관람 모두 같은 함수에서 흙길의 MuddyStep1–3 또는 새 합성 목재음 TimberStep1–3을 골라 피치·음량을 달리한다. 일부 발자국에 재사용한 JawCreak_483354 음원을 작게 섞는다.
+- 가면 뒷면을 실제 줄기 표면에 맞추고 정지 카메라와 이름표를 함께 조정했다. CarvedMask.mat의 색·림·반사광을 낮췄으며 기존 나뭇결 맵과 수피 조명 계산을 사용한다.
 
 ## Final 파일 구조
 
 - `Scenes/` 기말 장면, `Rendering/` URP Renderer와 Volume Profile
-- `Scripts/Camera/` 관람 카메라와 이름표, `Scripts/Effects/` 크리처·턱·붉은 눈, `Scripts/Geometry/` 가면·뿌리
+- `Scripts/Camera/` 관람 카메라, 발밑 표면별 발소리와 이름표, `Scripts/Effects/` 크리처·턱·붉은 눈, `Scripts/Geometry/` 가면·뿌리
 - `Materials/`, `Shaders/`, `Meshes/`, `Textures/`, `Audio/` 재질·셰이더·저장 메시·데칼과 반사 캡처·생성 음원
 - `Editor/` 가면 파라미터 수정 시 저장 메시를 갱신하는 Inspector
 - 외부 2K 맵은 `Assets/ThirdParty/PolyHaven/<asset id>/`에 둔다.
@@ -62,7 +66,7 @@
 | [Mud Forest](https://polyhaven.com/a/mud_forest) | eye-candy.xyz | 숲 지면, Base·Normal·UnitySurface |
 | [Rusty Iron](https://polyhaven.com/a/rusty_iron) | Amal Kumar | 랜턴 금속과 걸이, Base·Normal·UnitySurface |
 
-아래 CC0 원본 네 개는 사용자가 내려받아 제공했다. 원본과 .meta는 Assets/ThirdParty/Freesound/Sources에 보관했다. 장면은 Assets/ThirdParty/Freesound/Clips의 편집본을 사용한다. 효과음은 필요한 구간을 잘라 피크와 전후 페이드를 조정했고, 환경음은 3–51초 구간의 양끝을 겹쳐 이어지는 스테레오 루프로 편집했다. 관람 발소리는 Final/Audio의 프로젝트 생성 음원을 유지한다.
+아래 CC0 원본 네 개는 사용자가 내려받아 제공했다. 원본과 .meta는 Assets/ThirdParty/Freesound/Sources에 보관했다. 장면은 Assets/ThirdParty/Freesound/Clips의 편집본을 사용한다. 효과음은 필요한 구간을 잘라 피크와 전후 페이드를 조정했고, 환경음은 3–51초 구간의 양끝을 겹쳐 이어지는 스테레오 루프로 편집했다. 흙길 발소리는 Final/Audio의 기존 합성 음원을, 목재 발소리는 새 합성 음원과 아래 삐걱임 편집본을 사용한다.
 
 | 사용한 원본 | 제작자와 CC0 원본 페이지 | Unity 장면 클립 |
 |---|---|---|
@@ -71,15 +75,24 @@
 | Night ambience in Japanese forest, strong wind, some rain drops on cement | [tcpp](https://freesound.org/people/tcpp/sounds/223960/) | NightForest_223960 (46.3초 스테레오 루프) |
 | Glitch sound, static noise | [scenes](https://freesound.org/people/scenes/sounds/414918/) | StaticFlicker_414918 (0.29초) |
 
-참고한 수업 원리는 S03–S04 메시, S09–S10 행렬, S19–S20 직접 조명, S22–S23 곡선·곡면, S25 데칼·반사, S26 ProBuilder, S28 Volume이다. Codex는 C#·HLSL과 메시·합성 WAV 생성, 외부 맵 선택과 적용, Unity 장면 수정과 검증에 사용했다. 최종 보고서의 5. 출처에 이 사용 범위를 기록한다.
+참고한 수업 원리는 S03–S04 메시, S09–S10 행렬, S19–S20 직접 조명, S22–S23 곡선·곡면, S25 데칼·반사, S26 ProBuilder, S28 Volume이다. Codex는 C#·HLSL과 메시·합성 WAV 생성, 외부 맵 선택과 적용, Unity 장면 수정과 검증, 실시간 캡처를 이용한 발표자료 구성 및 영상 자막 편집에 사용했다. 최종 보고서의 5. 출처에 이 사용 범위를 기록한다.
 
 ## 검증 결과
 
 - Unity 6000.3.23f1, URP 17.3.0의 D3D11 Play 및 렌더에서 관람 경로 21.12m를 약 47초에 통과했다. 정지 포함 발소리 30회, 최고 속도 0.84m/s, 시선 회전 약 39°/s, 카메라 충돌 검사 0건이었다. 수동 탐색 복귀도 확인했다.
-- 입구 검사에서 4쌍의 눈이 동시에 가시 범위에 들었고 접근 시 나무 뒤로 후퇴했다. 정지 위치마다 가시 개수는 나무 가림과 시야 방향에 따라 달라졌다. 열린 턱·닫힌 턱·글리치·가면 화면을 확인했다.
+- 이전 구현에서 열린 턱·닫힌 턱·글리치·가면 화면을 확인했다. 이번 Play 검사에서는 근접한 눈이 위치를 유지하면서 어두워지고 멀어지면 다시 나타났다. 실제 녹화에서 붉은 중심과 나무 가림을 확인했다.
 - 글리치와 물웅덩이 반사는 효과를 켠 프레임과 끈 프레임이 실제로 달랐다. 이름표 컴포넌트 13개와 L 키 켜기·끄기, 외부 맵 30개의 실제 의존성, 누락 스크립트 0건을 확인했다.
-- Unity Play에서 Freesound 편집 음원 네 개의 참조, 숲 환경음 루프 및 접근 시 턱·글리치 AudioSource 재생을 확인했다. 관람 발소리 세 개도 연결을 확인했다. 실제 청취 환경의 음량과 체감은 별도 확인이 필요하다.
+- 실제 Unity Play에서 수동 이동 컨트롤러에 네 가지 입구 좌우 위치의 전진·후진 입력을 공급했다. 네 번 모두 출입에 성공했고 샘플 간 최대 높이 변화는 0.036m였다. 흙 9회·목재 44회 발소리 분기를 확인했다. 수정 전에도 테스트한 두 경로는 통과했으며 사용자가 겪은 걸림 자체는 재현하지 못했다. 녹화에는 동일 발소리 처리를 사용하는 T 관람 경로를 포함했다.
 - 저장 위치를 바꾼 에셋 41개의 .meta 내용과 GUID를 유지했다. 이전 산출물과 임시 검증 파일은 정리했다.
+
+- 기말 PDF 4–9, 13–15쪽을 Final 장면과 대조했다. 가면 기본값 6,404삼각형과 면별 정점·UV·형태 파라미터 및 Base/Normal/AO, 단일 ProBuilder 메시 22면과 기존 Extrude 작업 기록, 두 조명 셰이더의 지원 여부, 뿌리·데칼·반사와 Bloom 외 Vignette 연결, 이름표 13개를 확인했다. 평가 항목의 최종 인정 여부는 채점에서 결정된다.
+- 수정에 앞서 확인한 로컬 final과 GitHub origin/final은 모두 d5b41a6이었다. 이번 수정본은 작업 트리에 보관했다.
+
+## 최종 제출 파일
+
+- [편집 가능한 발표자료](../Submission/Final/CG_Final_2371068_발표자료.pptx)와 [제출용 PDF](../Submission/Final/CG_Final_2371068_발표자료.pdf). 제공된 양식의 안내 페이지를 제외한 6쪽에 실제 Unity Play 캡처를 사용했다. 항목 지도 9번은 벤치 오른쪽 뿌리를 옆에서 촬영하고 화살표로 표시했다.
+- [장면 영상](../Submission/Final/CG_Final_2371068_장면영상.mp4). Unity Recorder로 Game View와 게임 사운드를 캡처했다. 1920×1080, 30fps, 스테레오 MP4, 1분 59.97초. 처음 30초에는 이름표를 표시하고 12개 평가 장면의 이름을 읽기 쉬운 자막으로 덧붙였다. 이후 이름표를 끄고 T 관람과 접근 연출을 담았다.
+- [보고서용 실제 장면 이미지](../Submission/Final/Screenshots). 최종 보고서는 갤러리 워크의 피드백을 반영하는 일정에 맞춰 작성한다.
 
 ## 4. 평가·제출 일정
 
