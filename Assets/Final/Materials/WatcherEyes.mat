@@ -67,6 +67,6 @@ Material:
     m_Colors:
     - _BaseColor: {r: 0.76, g: 0.024, b: 0.009, a: 1}
     - _Color: {r: 0.76, g: 0.024, b: 0.009, a: 1}
-    - _EyeColor: {r: 2.2, g: 0.046, b: 0.012, a: 1}
+    - _EyeColor: {r: 1.36, g: 0.004, b: 0.012, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

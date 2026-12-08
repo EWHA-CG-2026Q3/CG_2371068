@@ -11,6 +11,8 @@ Shader "Final/Bark"
         _TextureRotate("Rotate Grain", Range(0,1)) = 0
         _BaseColor("Surface Tint", Color) = (1,1,1,1)
         _Relief("Normal Strength", Range(0,2)) = 1
+        _RimStrength("Rim Strength", Range(0,1)) = 1
+        _SpecStrength("Highlight Strength", Range(0,1)) = 1
     }
     SubShader
     {
@@ -34,7 +36,7 @@ Shader "Final/Bark"
                 float wrapped = saturate(dot(n, light.direction) * .52 + .48);
     float rim = pow(1 - saturate(dot(n,v)), 3.4) * saturate(dot(light.direction,-v)*.6+.4);
     float spec = pow(saturate(dot(reflect(-light.direction,n),v)), 22) * wet * .26;
-    return (albedo * wrapped * wrapped + rim * half3(.12,.23,.21) + spec) * light.color * light.distanceAttenuation * light.shadowAttenuation;
+    return (albedo * wrapped * wrapped + rim * half3(.12,.23,.21) * _RimStrength + spec * _SpecStrength) * light.color * light.distanceAttenuation * light.shadowAttenuation;
             }
             half4 Frag(Varyings i):SV_Target
             {

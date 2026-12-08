@@ -9,6 +9,8 @@ CBUFFER_START(UnityPerMaterial)
 float4 _BaseMap_ST;
 half4 _BaseColor;
 half _Relief;
+half _RimStrength;
+half _SpecStrength;
 half _MossAmount;
 half _TextureRotate;
 CBUFFER_END
